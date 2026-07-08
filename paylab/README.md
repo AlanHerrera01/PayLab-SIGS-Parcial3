@@ -18,6 +18,12 @@ Aplicacion educativa PHP/MySQL para simular una fintech de pagos y transferencia
    SOURCE database/seed.sql;
    ```
 
+   Alternativa rapida desde el navegador:
+
+   ```text
+   http://localhost/PAYPAL%20LAB/public/install.php
+   ```
+
 3. Edita `app/config.php` con el usuario y clave de MySQL del servidor.
 4. Abre en el navegador:
 
