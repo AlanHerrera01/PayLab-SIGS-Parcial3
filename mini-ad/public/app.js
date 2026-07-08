@@ -62,7 +62,7 @@ function renderUsers(users) {
       <tr>
         <td class="user-cell">
           <strong>${user.username}</strong>
-          <span>ID ${user.id}</span>
+          <span>AD ID ${user.id}${user.paylab_user_id ? ` · PayLab ID ${user.paylab_user_id}` : ' · Sin vinculo PayLab'}</span>
         </td>
         <td>${user.full_name}</td>
         <td>${user.email}</td>

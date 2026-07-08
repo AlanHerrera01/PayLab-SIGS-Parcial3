@@ -323,7 +323,7 @@ app.get('/api/protected/user-management', requireActiveSession, requireRole('SUP
 app.get('/api/users', async (_req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT id, username, full_name, email, role, status, vacation_end_date, offboarding_date, deletion_scheduled_at, created_at, updated_at
+      `SELECT id, username, full_name, email, paylab_user_id, role, status, vacation_end_date, offboarding_date, deletion_scheduled_at, created_at, updated_at
        FROM employees
        ORDER BY created_at DESC`
     );
@@ -347,15 +347,26 @@ app.post('/api/users', async (req, res) => {
   }
 
   try {
+    const [paylabUsers] = await pool.query(
+      `SELECT id
+       FROM paylab_db.users
+       WHERE email = ?
+       LIMIT 1`,
+      [email.trim()]
+    );
+    const paylabUserId = paylabUsers.length > 0 ? paylabUsers[0].id : null;
+
     const [result] = await pool.query(
-      `INSERT INTO employees (username, full_name, email, role)
-       VALUES (?, ?, ?, ?)`,
-      [username.trim(), fullName.trim(), email.trim(), role]
+      `INSERT INTO employees (username, full_name, email, paylab_user_id, role)
+       VALUES (?, ?, ?, ?, ?)`,
+      [username.trim(), fullName.trim(), email.trim(), paylabUserId, role]
     );
 
     res.status(201).json({
       id: result.insertId,
-      message: 'Usuario creado correctamente'
+      message: paylabUserId
+        ? 'Usuario creado y relacionado con PayLab'
+        : 'Usuario creado sin relacion PayLab por correo no encontrado'
     });
   } catch (error) {
     res.status(500).json({ message: 'No se pudo crear el usuario', error: error.message });
