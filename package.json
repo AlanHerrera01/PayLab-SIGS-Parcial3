@@ -1,0 +1,23 @@
+{
+  "name": "mini-ad-talento-humano",
+  "version": "1.0.0",
+  "description": "Mini Active Directory para Talento Humano con MySQL y panel web basico",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "keywords": [
+    "active-directory",
+    "rrhh",
+    "mysql",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "mysql2": "^3.11.3"
+  }
+}

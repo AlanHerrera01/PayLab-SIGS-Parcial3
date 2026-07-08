@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mini AD RRHH</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">AD</span>
+        <div>
+          <h1>Mini AD RRHH</h1>
+          <p>Gestion de identidades, vacaciones, bajas y auditoria de acceso.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" type="button" class="ghost">Actualizar</button>
+        <div class="status" id="healthStatus">Verificando...</div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="metric-strip wide" aria-label="Resumen de usuarios">
+        <article class="metric">
+          <span class="metric-label">Activos</span>
+          <strong id="activeCount">0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">En vacaciones</span>
+          <strong id="vacationCount">0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">En baja</span>
+          <strong id="offboardCount">0</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Eventos auditados</span>
+          <strong id="eventCount">0</strong>
+        </article>
+      </section>
+
+      <section class="panel create-panel">
+        <div class="section-title">
+          <div>
+            <h2>Nuevo empleado</h2>
+            <p>Alta inicial en el directorio interno.</p>
+          </div>
+        </div>
+        <form id="createUserForm" class="form-grid">
+          <label>
+            Usuario
+            <input name="username" autocomplete="off" required placeholder="jperez">
+          </label>
+          <label>
+            Nombre completo
+            <input name="fullName" required placeholder="Juan Perez">
+          </label>
+          <label>
+            Correo
+            <input name="email" type="email" required placeholder="jperez@empresa.com">
+          </label>
+          <button type="submit">Crear empleado</button>
+        </form>
+      </section>
+
+      <section class="panel policy-panel">
+        <div class="section-title">
+          <div>
+            <h2>Politicas automaticas</h2>
+            <p>Se aplican solas cuando cambia el estado del empleado.</p>
+          </div>
+        </div>
+        <div class="policy-list">
+          <div class="policy-item">
+            <div>
+              <strong>Vacaciones</strong>
+              <span>Al enviar un usuario a vacaciones, la cuenta se deshabilita de inmediato y se reactiva automaticamente en la fecha de regreso.</span>
+            </div>
+          </div>
+          <div class="policy-item">
+            <div>
+              <strong>Baja laboral</strong>
+              <span>Al dar de baja, la cuenta se deshabilita y el script remueve sus grupos, permisos y roles directos en AD.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel wide">
+        <div class="section-title">
+          <div>
+            <h2>Directorio de talento humano</h2>
+            <p>Estado operativo de cada cuenta administrada.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Estado</th>
+                <th>Fechas</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel wide">
+        <div class="section-title">
+          <div>
+            <h2>Auditoria</h2>
+            <p>Ultimos cambios aplicados por politicas de acceso.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Cambio</th>
+                <th>Resultado</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="eventsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
