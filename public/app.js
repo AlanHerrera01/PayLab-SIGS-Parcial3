@@ -52,7 +52,7 @@ function renderMetrics(users, events) {
 
 function renderUsers(users) {
   if (users.length === 0) {
-    usersBody.innerHTML = '<tr><td colspan="6" class="muted">No hay empleados registrados.</td></tr>';
+    usersBody.innerHTML = '<tr><td colspan="7" class="muted">No hay empleados registrados.</td></tr>';
     return;
   }
 
@@ -66,6 +66,7 @@ function renderUsers(users) {
         </td>
         <td>${user.full_name}</td>
         <td>${user.email}</td>
+        <td>${badge(user.role)}</td>
         <td>${badge(user.status)}</td>
         <td>
           <div class="date-list">
@@ -139,7 +140,8 @@ document.querySelector('#createUserForm').addEventListener('submit', async (even
       body: JSON.stringify({
         username: form.get('username'),
         fullName: form.get('fullName'),
-        email: form.get('email')
+        email: form.get('email'),
+        role: form.get('role')
       })
     });
 

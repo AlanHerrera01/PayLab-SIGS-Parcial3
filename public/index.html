@@ -61,6 +61,15 @@
             Correo
             <input name="email" type="email" required placeholder="jperez@empresa.com">
           </label>
+          <label>
+            Rol
+            <select name="role" required>
+              <option value="USUARIO">Usuario</option>
+              <option value="ADMIN">Admin</option>
+              <option value="DESARROLLADOR">Desarrollador</option>
+              <option value="SUPERADMIN">Superadmin</option>
+            </select>
+          </label>
           <button type="submit">Crear empleado</button>
         </form>
       </section>
@@ -102,6 +111,7 @@
                 <th>Usuario</th>
                 <th>Nombre</th>
                 <th>Correo</th>
+                <th>Rol</th>
                 <th>Estado</th>
                 <th>Fechas</th>
                 <th>Acciones</th>

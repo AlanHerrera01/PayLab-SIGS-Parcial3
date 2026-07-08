@@ -12,6 +12,7 @@ const PORT = Number(process.env.PORT || 3000);
 const RETENTION_DAYS = Number(process.env.RETENTION_DAYS || 30);
 const VACATION_POLICY_INTERVAL_MS = Number(process.env.VACATION_POLICY_INTERVAL_MS || 60 * 60 * 1000);
 const SESSION_TTL_HOURS = Number(process.env.SESSION_TTL_HOURS || 8);
+const VALID_ROLES = ['SUPERADMIN', 'ADMIN', 'DESARROLLADOR', 'USUARIO'];
 
 app.use(express.json());
 app.use(express.static(path.join(process.cwd(), 'public')));
@@ -49,7 +50,7 @@ async function requireActiveSession(req, res, next) {
 
   try {
     const [sessions] = await pool.query(
-      `SELECT s.id AS session_id, s.employee_id, e.username, e.full_name, e.email, e.status
+      `SELECT s.id AS session_id, s.employee_id, e.username, e.full_name, e.email, e.role, e.status
        FROM active_sessions s
        INNER JOIN employees e ON e.id = s.employee_id
        WHERE s.token_hash = ?
@@ -97,6 +98,7 @@ async function requireActiveSession(req, res, next) {
       username: session.username,
       fullName: session.full_name,
       email: session.email,
+      role: session.role,
       status: session.status,
       validationSource: adStatus.source
     };
@@ -105,6 +107,26 @@ async function requireActiveSession(req, res, next) {
   } catch (error) {
     res.status(500).json({ message: 'Error validando sesion', error: error.message });
   }
+}
+
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      res.status(401).json({ message: 'Sesion requerida' });
+      return;
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      res.status(403).json({
+        message: 'No tienes permisos para esta operacion',
+        requiredRoles: allowedRoles,
+        currentRole: req.user.role
+      });
+      return;
+    }
+
+    next();
+  };
 }
 
 async function reactivateExpiredVacations() {
@@ -182,7 +204,7 @@ app.post('/api/auth/login', async (req, res) => {
 
   try {
     const [employees] = await pool.query(
-      `SELECT id, username, full_name, email, status
+      `SELECT id, username, full_name, email, role, status
        FROM employees
        WHERE username = ?
        LIMIT 1`,
@@ -230,6 +252,7 @@ app.post('/api/auth/login', async (req, res) => {
         username: employee.username,
         fullName: employee.full_name,
         email: employee.email,
+        role: employee.role,
         status: employee.status,
         validationSource: adStatus.source
       }
@@ -265,10 +288,42 @@ app.get('/api/protected/profile', requireActiveSession, (req, res) => {
   });
 });
 
+app.get('/api/protected/source-code', requireActiveSession, requireRole('SUPERADMIN', 'DESARROLLADOR'), (req, res) => {
+  res.json({
+    resource: 'Codigo fuente',
+    access: 'Lectura y escritura',
+    user: req.user
+  });
+});
+
+app.get('/api/protected/infrastructure', requireActiveSession, requireRole('SUPERADMIN', 'DESARROLLADOR'), (req, res) => {
+  res.json({
+    resource: 'Servidor / infraestructura',
+    access: req.user.role === 'SUPERADMIN' ? 'Acceso total' : 'Solo entorno de pruebas',
+    user: req.user
+  });
+});
+
+app.get('/api/protected/transactions', requireActiveSession, requireRole('SUPERADMIN', 'ADMIN', 'USUARIO'), (req, res) => {
+  res.json({
+    resource: 'Base de datos de transacciones',
+    access: req.user.role === 'USUARIO' ? 'Lectura de su propio historial' : 'Lectura y escritura',
+    user: req.user
+  });
+});
+
+app.get('/api/protected/user-management', requireActiveSession, requireRole('SUPERADMIN', 'ADMIN'), (req, res) => {
+  res.json({
+    resource: 'Panel de gestion de usuarios',
+    access: req.user.role === 'SUPERADMIN' ? 'Acceso total' : 'Gestion de usuarios y roles',
+    user: req.user
+  });
+});
+
 app.get('/api/users', async (_req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT id, username, full_name, email, status, vacation_end_date, offboarding_date, deletion_scheduled_at, created_at, updated_at
+      `SELECT id, username, full_name, email, role, status, vacation_end_date, offboarding_date, deletion_scheduled_at, created_at, updated_at
        FROM employees
        ORDER BY created_at DESC`
     );
@@ -279,18 +334,23 @@ app.get('/api/users', async (_req, res) => {
 });
 
 app.post('/api/users', async (req, res) => {
-  const { username, fullName, email } = req.body;
+  const { username, fullName, email, role = 'USUARIO' } = req.body;
 
   if (!username || !fullName || !email) {
     res.status(400).json({ message: 'username, fullName y email son obligatorios' });
     return;
   }
 
+  if (!VALID_ROLES.includes(role)) {
+    res.status(400).json({ message: 'role debe ser SUPERADMIN, ADMIN, DESARROLLADOR o USUARIO' });
+    return;
+  }
+
   try {
     const [result] = await pool.query(
-      `INSERT INTO employees (username, full_name, email)
-       VALUES (?, ?, ?)`,
-      [username.trim(), fullName.trim(), email.trim()]
+      `INSERT INTO employees (username, full_name, email, role)
+       VALUES (?, ?, ?, ?)`,
+      [username.trim(), fullName.trim(), email.trim(), role]
     );
 
     res.status(201).json({

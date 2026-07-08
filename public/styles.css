@@ -368,6 +368,26 @@ tbody tr:last-child td {
   color: var(--danger);
 }
 
+.badge.SUPERADMIN {
+  background: #eef4ff;
+  color: #3538cd;
+}
+
+.badge.ADMIN {
+  background: #f0f9ff;
+  color: #026aa2;
+}
+
+.badge.DESARROLLADOR {
+  background: #f4f3ff;
+  color: #6941c6;
+}
+
+.badge.USUARIO {
+  background: #f2f4f7;
+  color: #344054;
+}
+
 .row-actions {
   display: grid;
   grid-template-columns: 145px repeat(3, max-content);

@@ -86,6 +86,17 @@ Las rutas protegidas deben enviar:
 Authorization: Bearer <token>
 ```
 
+## Matriz de roles
+
+| Rol | Codigo fuente | Servidor / infraestructura | Base de datos de transacciones | Panel de gestion de usuarios |
+| --- | --- | --- | --- | --- |
+| `SUPERADMIN` | Lectura y escritura | Acceso total | Lectura y escritura | Acceso total |
+| `ADMIN` | Sin acceso | Sin acceso | Lectura y escritura de transacciones | Gestion de usuarios y roles |
+| `DESARROLLADOR` | Lectura y escritura | Solo entorno de pruebas | Sin acceso a datos productivos | Sin acceso |
+| `USUARIO` | Sin acceso | Sin acceso | Lectura de su propio historial | Solo su propio perfil |
+
+En codigo, esta matriz se aplica con `requireActiveSession` y `requireRole(...)`. La sesion se revalida antes de evaluar el rol, para evitar que un usuario deshabilitado conserve acceso por tener una sesion abierta.
+
 ## Justificacion de seguridad
 
 En vacaciones, la cuenta se deshabilita temporalmente porque el empleado no deberia acceder a recursos corporativos mientras no esta prestando servicio. Esto reduce el riesgo de accesos no autorizados, uso indebido de credenciales expuestas y actividad dificil de justificar durante la ausencia. La cuenta no se elimina porque el vinculo laboral continua y debe reactivarse cuando termina el periodo aprobado.
