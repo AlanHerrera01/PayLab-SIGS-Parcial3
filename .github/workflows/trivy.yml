@@ -1,4 +1,4 @@
-name: Trivy SCA PHP
+name: Trivy SCA Security Scan
 
 on:
   push:
@@ -14,21 +14,15 @@ permissions:
   security-events: write
 
 jobs:
-  security-scan:
-    name: Análisis SCA de dependencias PHP
+  trivy-scan:
+    name: Análisis SCA con Trivy
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar código
+      - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Verificar instalación de Composer
-        run: composer --version
-
-      - name: Instalar dependencias PHP
-        run: composer install --no-interaction --no-progress --prefer-dist
-
-      - name: Ejecutar Trivy SCA
+      - name: Ejecutar Trivy - Análisis de dependencias
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: fs
@@ -43,7 +37,7 @@ jobs:
         with:
           sarif_file: trivy-results.sarif
 
-      - name: Mostrar resumen en consola
+      - name: Mostrar resultado en consola
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: fs
