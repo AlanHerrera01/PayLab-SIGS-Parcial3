@@ -61,7 +61,7 @@ run-paylab-dev.bat
 run-mini-ad.bat
 ```
 
-Puertos por defecto:
+Puertos por defecto, revisión correspondiente:
 
 ```text
 PayLab:  http://localhost:8080
